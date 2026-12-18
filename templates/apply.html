@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume World - Apply for Job</title>
+    <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-[#0b1120] text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <header class="border-b border-slate-800 bg-[#0f172a]/90 backdrop-blur px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg">
+                RW
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wide text-white">Resume World Careers</h1>
+                <p class="text-xs text-slate-400">Official Recruitment Portal</p>
+            </div>
+        </div>
+        <button onclick="openLoginModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-4 py-2 rounded-lg transition">
+            🔒 Manager Login
+        </button>
+    </header>
+
+    <!-- Main Application Form -->
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="w-full max-w-2xl bg-[#111827] border border-slate-800 rounded-2xl p-8 shadow-2xl">
+            <div class="mb-6">
+                <span class="text-xs font-semibold uppercase tracking-wider text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full">We're Hiring</span>
+                <h2 class="text-2xl font-bold text-white mt-3">Apply for Your Dream Role</h2>
+                <p class="text-sm text-slate-400 mt-1">Fill in your details and upload your latest resume (PDF). Our hiring team will review your application.</p>
+            </div>
+
+            <form id="applyForm" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Full Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. Ragini K"
+                            class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Email Address *</label>
+                        <input type="email" name="email" required placeholder="e.g. ragini@email.com"
+                            class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Phone Number *</label>
+                        <input type="tel" name="phone" required placeholder="e.g. +91 98765 43210"
+                            class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Experience *</label>
+                        <select name="experience" required
+                            class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                            <option value="Fresher (0 Years)">Fresher (0 Years)</option>
+                            <option value="1 - 2 Years">1 - 2 Years</option>
+                            <option value="3 - 5 Years">3 - 5 Years</option>
+                            <option value="5+ Years">5+ Years</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Applied Job Role *</label>
+                    <input type="text" name="role" required placeholder="e.g. AI Engineer / Python Developer / Data Analyst"
+                        class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Upload Resume (PDF) *</label>
+                    <input type="file" name="resume" accept=".pdf" required
+                        class="w-full bg-[#0b1120] border border-dashed border-slate-600 rounded-xl px-4 py-3 text-sm text-slate-300 file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-orange-500 file:text-white hover:file:bg-orange-600">
+                </div>
+
+                <button type="submit" id="submitBtn"
+                    class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-semibold py-3 rounded-xl shadow-lg shadow-orange-500/20 transition">
+                    Submit Job Application
+                </button>
+            </form>
+
+            <!-- Success Message -->
+            <div id="successBox" class="hidden mt-6 p-5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center">
+                <p class="text-emerald-400 font-semibold text-base">Application Submitted Successfully!</p>
+                <p class="text-xs text-slate-400 mt-1">Thank you for applying. Our hiring manager will contact you if shortlisted.</p>
+                <button onclick="location.reload()" class="mt-4 text-xs bg-slate-800 px-4 py-2 rounded-lg text-white">Submit Another Application</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Manager Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-[#111827] border border-slate-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+            <h3 class="text-lg font-bold text-white">Manager Access Only</h3>
+            <p class="text-xs text-slate-400 mt-1">Enter your manager password to view candidate evaluations.</p>
+            <form action="/manager-login" method="POST" class="mt-4 space-y-4">
+                <input type="password" name="password" required placeholder="Enter Manager Password"
+                    class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:border-orange-500 focus:outline-none">
+                <div class="flex gap-2 justify-end">
+                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-xs text-slate-400 hover:text-white">Cancel</button>
+                    <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-5 py-2.5 rounded-xl">Unlock Dashboard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('loginModal').classList.add('flex');
+        }
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('flex');
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('login_required') || urlParams.has('error')) {
+            openLoginModal();
+            if (urlParams.has('error')) alert("Incorrect Manager Password!");
+        }
+
+        document.getElementById('applyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Submitting & Evaluating...";
+
+            const formData = new FormData(e.target);
+            const res = await fetch('/apply', { method: 'POST', body: formData });
+            if (res.ok) {
+                document.getElementById('applyForm').classList.add('hidden');
+                document.getElementById('successBox').classList.remove('hidden');
+            } else {
+                alert("Error submitting application. Please try again.");
+                btn.disabled = false;
+                btn.innerText = "Submit Job Application";
+            }
+        });
+    </script>
+</body>
+</html>
