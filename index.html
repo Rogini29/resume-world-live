@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume World | AI Recruitment Platform</title>
+    <style>
+        :root {
+            --bg-dark: #121316;
+            --sidebar-bg: #18191e;
+            --card-bg: #1e2026;
+            --card-inner: #262932;
+            --border: #2e323d;
+            --orange: #f97316;
+            --orange-glow: rgba(249, 115, 22, 0.2);
+            --green: #10b981;
+            --red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; min-height: 100vh; }
+        .sidebar { width: 230px; background: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: white; margin-bottom: 30px; padding-left: 8px; }
+        .brand-logo { background: var(--orange); color: white; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .nav { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .nav li { padding: 11px 14px; border-radius: 8px; color: var(--text-muted); font-size: 14px; cursor: pointer; }
+        .nav li.active { background: var(--orange-glow); color: var(--orange); font-weight: 600; border-left: 3px solid var(--orange); }
+        .main { flex: 1; padding: 24px 30px; overflow-y: auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
+        .topbar h1 { font-size: 23px; font-weight: 700; }
+        .btn-csv { background: var(--orange); color: white; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 22px; }
+        .kpi-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+        .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+        .kpi-num { font-size: 26px; font-weight: 800; margin-top: 6px; color: white; }
+        .dashboard-grid { display: grid; grid-template-columns: 1.1fr 0.95fr 1.15fr; gap: 18px; margin-bottom: 22px; }
+        .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+        .panel h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: white; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        label { display: block; font-size: 11px; color: var(--text-muted); margin: 10px 0 5px; font-weight: 600; text-transform: uppercase; }
+        input[type="text"], textarea, input[type="file"] { width: 100%; background: var(--card-inner); border: 1px solid var(--border); color: white; padding: 10px; border-radius: 8px; font-size: 13px; }
+        .btn-analyze { width: 100%; margin-top: 14px; padding: 12px; background: var(--orange); border: none; border-radius: 8px; color: white; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .photo-upload-row { display: flex; align-items: center; gap: 12px; background: var(--card-inner); padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .avatar-circle { width: 48px; height: 48px; border-radius: 50%; background: var(--orange); color: white; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 2px solid var(--orange); }
+        .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cand-row { display: flex; justify-content: space-between; align-items: center; background: var(--card-inner); padding: 11px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
+        .cand-info { display: flex; align-items: center; gap: 10px; }
+        .cand-score-pill { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid var(--green); padding: 4px 10px; border-radius: 20px; font-weight: 700; font-size: 12px; }
+        .profile-banner { display: flex; align-items: center; gap: 14px; background: var(--card-inner); padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+        .ring-wrapper { display: flex; align-items: center; gap: 16px; background: var(--card-inner); padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
+        .score-ring { width: 74px; height: 74px; border-radius: 50%; border: 6px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; color: white; flex-shrink: 0; }
+        .chip { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; margin: 3px 4px 0 0; }
+        .chip-orange { background: var(--orange-glow); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
+        .chip-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 10px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+        td { padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="brand"><div class="brand-logo">⚡</div> Resume World</div>
+            <ul class="nav">
+                <li class="active">📊 Dashboard</li>
+                <li>👥 Candidates</li>
+                <li>🔍 AI Screening</li>
+                <li>📈 Analytics</li>
+                <li>📄 Reports</li>
+            </ul>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); background: var(--card-inner); padding: 12px; border-radius: 8px;">
+            <strong style="color: white;">Resume World ATS</strong><br>
+            <span style="color: var(--green);">● System Online</span>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>
+                <h1>AI Resume Screening Platform</h1>
+                <p style="color: var(--text-muted); font-size: 13px;">Screen smarter. Hire faster with unique candidate profiles.</p>
+            </div>
+            <a href="/download-report" class="btn-csv">⬇️ Download Report (CSV)</a>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Resumes Screened</div><div class="kpi-num" id="statTotal">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Shortlisted (&ge;60%)</div><div class="kpi-num" id="statShort" style="color: var(--green);">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Latest Match Score</div><div class="kpi-num" id="statLatest" style="color: var(--orange);">--%</div></div>
+            <div class="kpi-card"><div class="kpi-label">Profile Mode</div><div class="kpi-num">Unique ID</div></div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="panel">
+                <h3>📤 Candidate Profile &amp; Resume</h3>
+                <form id="screenForm">
+                    <label>1. Upload Candidate Photo (JPG / PNG / WEBP)</label>
+                    <div class="photo-upload-row">
+                        <div class="avatar-circle" id="photoPreviewBox">RW</div>
+                        <input type="file" id="photoInput" accept="image/*" style="border:none; padding:4px;">
+                    </div>
+                    <div class="row-2">
+                        <div><label for="candName">Candidate Name</label><input type="text" id="candName" placeholder="e.g., Rogini" required></div>
+                        <div><label for="candExp">Experience</label><input type="text" id="candExp" placeholder="e.g., Fresher" required></div>
+                    </div>
+                    <label for="candRole">Applied Job Role</label>
+                    <input type="text" id="candRole" placeholder="e.g., AI Engineer" required>
+                    <label for="jd">Job Description (JD) &amp; Skills</label>
+                    <textarea id="jd" rows="3" placeholder="e.g., Python, FastAPI, MySQL, Machine Learning, Git" required></textarea>
+                    <label for="resumeFile">2. Upload Candidate Resume (PDF / DOCX)</label>
+                    <input type="file" id="resumeFile" accept=".pdf,.docx" required>
+                    <button type="submit" class="btn-analyze" id="submitBtn">✨ Hire Faster with AI</button>
+                </form>
+            </div><div class="panel">
+                <h3>🏆 Top Candidates</h3>
+                <div id="topCandidatesBox" style="font-size: 13px; color: var(--text-muted);">
+                    No candidates screened yet. Fill details and upload resume on the left.
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>🎯 Candidate AI Evaluation</h3>
+                <div class="profile-banner">
+                    <div class="avatar-circle" id="resultPhotoBox" style="width:56px; height:56px;">AI</div>
+                    <div>
+                        <div style="font-size: 16px; font-weight: 800; color: white;" id="resName">Candidate Name</div>
+                        <div style="font-size: 12px; color: var(--orange); font-weight: 600;" id="resRole">Job Role &bull; Experience</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;" id="resFile">Awaiting upload...</div>
+                    </div>
+                </div>
+                <div class="ring-wrapper">
+                    <div class="score-ring" id="ringScore">--%</div>
+                    <div>
+                        <div style="font-weight: 700; font-size: 15px;" id="matchTitle">Overall Match Score</div>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;" id="matchDesc">Upload resume to calculate ATS alignment.</div>
+                    </div>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin: 10px 0 6px; font-weight: 600;">✅ RESUME HIGHLIGHTS (MATCHED)</div>
+                <div id="matchedChips"><span style="font-size: 12px; color: var(--text-muted);">None yet</span></div>
+                <div style="font-size: 11px; color: var(--text-muted); margin: 12px 0 6px; font-weight: 600;">⚠️ MISSING KEYWORDS</div>
+                <div id="missingChips"><span style="font-size: 12px; color: var(--text-muted);">None yet</span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>📋 All Screened Candidates &amp; Hiring Status</h3>
+            <table>
+                <thead>
+                    <tr><th>Candidate</th><th>Role &amp; Exp</th><th>Match Score</th><th>Status</th><th>Matched Skills</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="5" style="color: var(--text-muted); text-align: center;">No resumes analyzed yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        var photoStore = {};
+        var currentPhotoUrl = "";
+
+        document.getElementById("photoInput").addEventListener("change", function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                currentPhotoUrl = URL.createObjectURL(file);
+                document.getElementById("photoPreviewBox").innerHTML = '<img src="' + currentPhotoUrl + '">';
+            }
+        });
+
+        function renderAvatarHtml(name, photoUrl, size) {
+            var px = size || 42;
+            if (photoUrl) {
+                return '<div class="avatar-circle" style="width:' + px + 'px;height:' + px + 'px;"><img src="' + photoUrl + '"></div>';
+            }
+            var init = (name || "AI").substring(0, 2).toUpperCase();
+            return '<div class="avatar-circle" style="width:' + px + 'px;height:' + px + 'px;">' + init + '</div>';
+        }
+
+        async function refreshData() {
+            var res = await fetch("/candidates");
+            var data = await res.json();
+            document.getElementById("statTotal").innerText = data.total_resumes;
+            document.getElementById("statShort").innerText = data.shortlisted_count;
+
+            if (data.candidates.length > 0) {
+                var sorted = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+                document.getElementById("topCandidatesBox").innerHTML = sorted.slice(0, 4).map(function(c) {
+                    var av = renderAvatarHtml(c.candidate_name, photoStore[c.candidate_name], 40);
+                    return '<div class="cand-row"><div class="cand-info">' + av + '<div><div style="font-weight:700;color:white;">' + c.candidate_name + '</div><div style="font-size:11px;color:#9ca3af;">' + c.job_role + ' &bull; ' + c.experience + '</div></div></div><div class="cand-score-pill">' + c.score + '%</div></div>';
+                }).join("");
+
+                document.getElementById("tableBody").innerHTML = data.candidates.map(function(c) {
+                    var color = c.status === "Shortlisted" ? "#10b981" : "#f97316";
+                    return '<tr><td><strong>' + c.candidate_name + '</strong><br><span style="font-size:11px;color:#9ca3af;">' + c.filename + '</span></td><td>' + c.job_role + ' (' + c.experience + ')</td><td><strong>' + c.score + '%</strong></td><td style="color:' + color + ';font-weight:700;">' + c.status + '</td><td>' + (c.matched_skills.join(", ") || "None") + '</td></tr>';
+                }).join("");
+            }
+        }
+
+        document.getElementById("screenForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            var btn = document.getElementById("submitBtn");
+            btn.innerText = "⏳ Analyzing Profile...";
+            btn.disabled = true;
+
+            var nameVal = document.getElementById("candName").value;
+            var roleVal = document.getElementById("candRole").value;
+            var expVal = document.getElementById("candExp").value;
+            var chosenPic = currentPhotoUrl;
+            if (chosenPic) { photoStore[nameVal] = chosenPic; }
+
+            var formData = new FormData();
+            formData.append("candidate_name", nameVal);
+            formData.append("job_role", roleVal);
+            formData.append("experience", expVal);
+            formData.append("job_description", document.getElementById("jd").value);
+            formData.append("file", document.getElementById("resumeFile").files[0]);
+
+            try {
+                var response = await fetch("/analyze-resume", { method: "POST", body: formData });
+                var data = await response.json();
+                if (response.ok) {
+                    document.getElementById("statLatest").innerText = data.match_score;
+                    document.getElementById("ringScore").innerText = data.match_score;
+                    document.getElementById("resultPhotoBox").innerHTML = chosenPic ? '<img src="' + chosenPic + '">' : nameVal.substring(0, 2).toUpperCase();
+                    document.getElementById("resName").innerText = data.candidate_name;
+                    document.getElementById("resRole").innerText = data.job_role + " • " + data.experience;
+                    document.getElementById("resFile").innerText = "Resume: " + data.filename;
+                    document.getElementById("matchTitle").innerText = data.numeric_score >= 60 ? "Excellent Match" : "Needs Review";
+                    document.getElementById("matchDesc").innerText = "ATS alignment score calculated for " + data.candidate_name;
+                    document.getElementById("matchedChips").innerHTML = data.matched_skills.length ? data.matched_skills.map(function(s) { return '<span class="chip chip-orange">' + s + '</span>'; }).join("") : 'No direct matches';
+                    document.getElementById("missingChips").innerHTML = data.missing_skills.length ? data.missing_skills.map(function(s) { return '<span class="chip chip-red">' + s + '</span>'; }).join("") : 'All skills matched!';
+                    currentPhotoUrl = "";
+                    document.getElementById("photoInput").value = "";
+                    document.getElementById("photoPreviewBox").innerHTML = "RW";
+                    await refreshData();
+                } else {
+                    alert(data.detail || "Unable to analyze resume.");
+                }
+            } catch (err) {
+                alert("Server connection error.");
+            } finally {
+                btn.innerText = "✨ Hire Faster with AI";
+                btn.disabled = false;
+            }
+        });
+
+        refreshData();
+    </script>
+    <div id="analyticsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px; width:90%; max-width:650px; color:#f3f4f6;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+            <h3 style="font-size:18px; color:white;">📈 Advanced Analytics: Candidate Ranking &amp; Skills</h3>
+            <button onclick="document.getElementById('analyticsModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:700;">✕ Close</button>
+        </div>
+        <div id="analyticsContent" style="font-size:13px; color:#9ca3af; max-height:400px; overflow-y:auto;">Screen resumes to view live analytics.</div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.nav li').forEach(function(item) {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav li').forEach(function(li) { li.classList.remove('active'); });
+            this.classList.add('active');
+            var text = this.innerText;
+
+            if (text.includes('Analytics')) {
+                document.getElementById('analyticsModal').style.display = 'flex';
+                renderAdvancedAnalytics();
+            } else if (text.includes('Candidates') || text.includes('Reports')) {
+                document.querySelector('table').scrollIntoView({ behavior: 'smooth' });
+            } else if (text.includes('AI Screening')) {
+                document.getElementById('candName').focus();
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    });
+
+    document.getElementById('topCandidatesBox').addEventListener('click', async function(e) {
+        var row = e.target.closest('.cand-row');
+        if (!row) return;
+        var nameText = row.querySelector('div[style*="font-weight:700"]').innerText;
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var cand = data.candidates.find(function(c) { return c.candidate_name === nameText; });
+        if (cand) {
+            document.getElementById('statLatest').innerText = cand.score + '%';
+            document.getElementById('ringScore').innerText = cand.score + '%';
+            document.getElementById('resultPhotoBox').innerHTML = photoStore[cand.candidate_name] ? '<img src="' + photoStore[cand.candidate_name] + '">' : cand.candidate_name.substring(0, 2).toUpperCase();
+            document.getElementById('resName').innerText = cand.candidate_name;
+            document.getElementById('resRole').innerText = cand.job_role + ' • ' + cand.experience;
+            document.getElementById('resFile').innerText = 'Resume: ' + cand.filename;
+            document.getElementById('matchTitle').innerText = cand.score >= 60 ? 'Excellent Match' : 'Needs Review';
+            document.getElementById('matchDesc').innerText = 'ATS alignment score calculated for ' + cand.candidate_name;
+            document.getElementById('matchedChips').innerHTML = cand.matched_skills.length ? cand.matched_skills.map(function(s) { return '<span class="chip chip-orange">' + s + '</span>'; }).join('') : 'No direct matches';
+            document.getElementById('missingChips').innerHTML = (cand.missing_skills && cand.missing_skills.length) ? cand.missing_skills.map(function(s) { return '<span class="chip chip-red">' + s + '</span>'; }).join('') : 'All skills matched!';
+        }
+    });
+
+    async function renderAdvancedAnalytics() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        if (!data.candidates.length) return;
+        var sorted = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var candHtml = '<h4 style="color:white; margin-bottom:10px;">🏆 Candidate Match Score Ranking</h4>' + sorted.map(function(c, i) {
+            var color = c.score >= 60 ? '#10b981' : '#f97316';
+            return '<div style="margin-bottom:10px;">' +
+                '<div style="display:flex; justify-content:space-between; margin-bottom:4px; color:white;">' +
+                '<span>#' + (i + 1) + ' ' + c.candidate_name + ' (' + c.job_role + ')</span>' +
+                '<strong style="color:' + color + ';">' + c.score + '%</strong></div>' +
+                '<div style="width:100%; height:8px; background:#262932; border-radius:4px;">' +
+                '<div style="width:' + c.score + '%; height:100%; background:' + color + '; border-radius:4px;"></div></div></div>';
+        }).join('');
+
+        var skillMap = {};
+        sorted.forEach(function(c) {
+            (c.matched_skills || []).forEach(function(s) { skillMap[s] = (skillMap[s] || 0) + 1; });
+        });
+        var skillKeys = Object.keys(skillMap);
+        var skillHtml = skillKeys.length ? '<h4 style="color:white; margin:18px 0 10px;">📊 Matched Skill Distribution</h4>' + skillKeys.map(function(s) {
+            var pct = Math.min(100, Math.round((skillMap[s] / sorted.length) * 100));
+            return '<div style="margin-bottom:8px;">' +
+                '<div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#f3f4f6;">' +
+                '<span>' + s + '</span><span style="color:#f97316;">' + skillMap[s] + ' candidate(s)</span></div>' +
+                '<div style="width:100%; height:6px; background:#262932; border-radius:4px;">' +
+                '<div style="width:' + pct + '%; height:100%; background:#f97316; border-radius:4px;"></div></div></div>';
+        }).join('') : '';
+
+        document.getElementById('analyticsContent').innerHTML = candHtml + skillHtml;
+    }
+</script>
+<!-- Candidates Directory Modal (Search & Filter) -->
+<div id="candidatesModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px; width:92%; max-width:750px; color:#f3f4f6;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="font-size:18px; color:white;">👥 All Candidates Directory &amp; Filter</h3>
+            <button onclick="document.getElementById('candidatesModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:700;">✕ Close</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+            <input type="text" id="candSearchInput" placeholder="Search by name or role..." oninput="renderCandidatesModal()" style="flex:1; background:#262932; border:1px solid #2e323d; color:white; padding:9px 12px; border-radius:8px; font-size:13px;">
+            <select id="candStatusFilter" onchange="renderCandidatesModal()" style="background:#262932; border:1px solid #2e323d; color:white; padding:9px 12px; border-radius:8px; font-size:13px;">
+                <option value="ALL">All Status</option>
+                <option value="Shortlisted">Shortlisted Only</option>
+            </select>
+        </div>
+        <div id="candidatesModalBody" style="max-height:380px; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.nav li').forEach(function(item) {
+        if (item.innerText.includes('Candidates')) {
+            item.addEventListener('click', function() {
+                document.getElementById('candidatesModal').style.display = 'flex';
+                renderCandidatesModal();
+            });
+        }
+    });
+
+    async function renderCandidatesModal() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var query = document.getElementById('candSearchInput').value.toLowerCase();
+        var statusFilter = document.getElementById('candStatusFilter').value;
+
+        var filtered = data.candidates.filter(function(c) {
+            var matchText = c.candidate_name.toLowerCase().includes(query) || c.job_role.toLowerCase().includes(query);
+            var matchStatus = (statusFilter === 'ALL') || (c.status === statusFilter);
+            return matchText && matchStatus;
+        }).sort(function(a, b) { return b.score - a.score; });
+
+        if (!filtered.length) {
+            document.getElementById('candidatesModalBody').innerHTML = '<p style="color:#9ca3af; text-align:center; padding:20px;">No matching candidates found.</p>';
+            return;
+        }
+
+        document.getElementById('candidatesModalBody').innerHTML = filtered.map(function(c, idx) {
+            var badgeColor = c.status === 'Shortlisted' ? '#10b981' : '#f97316';
+            return '<div style="display:flex; justify-content:space-between; align-items:center; background:#262932; padding:12px 14px; border-radius:10px; margin-bottom:10px; border:1px solid #2e323d;">' +
+                '<div><strong style="color:white; font-size:14px;">#' + (idx + 1) + ' ' + c.candidate_name + '</strong> ' +
+                '<span style="font-size:11px; color:' + badgeColor + '; font-weight:700; margin-left:8px;">● ' + c.status + '</span>' +
+                '<div style="font-size:12px; color:#9ca3af; margin-top:2px;">' + c.job_role + ' • ' + c.experience + ' • File: ' + c.filename + '</div></div>' +
+                '<div style="display:flex; align-items:center; gap:12px;">' +
+                '<span style="font-weight:800; color:' + badgeColor + '; font-size:15px;">' + c.score + '%</span>' +
+                '<button onclick="selectFromModal(\'' + c.candidate_name.replace(/'/g, "\\'") + '\')" style="background:#f97316; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">View AI</button>' +
+                '</div></div>';
+        }).join('');
+    }
+
+    async function selectFromModal(name) {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var cand = data.candidates.find(function(c) { return c.candidate_name === name; });
+        if (cand) {
+            document.getElementById('statLatest').innerText = cand.score + '%';
+            document.getElementById('ringScore').innerText = cand.score + '%';
+            document.getElementById('resName').innerText = cand.candidate_name;
+            document.getElementById('resRole').innerText = cand.job_role + ' • ' + cand.experience;
+            document.getElementById('resFile').innerText = 'Resume: ' + cand.filename;
+            document.getElementById('matchTitle').innerText = cand.score >= 60 ? 'Excellent Match' : 'Needs Review';
+            document.getElementById('matchDesc').innerText = 'ATS alignment score calculated for ' + cand.candidate_name;
+            document.getElementById('matchedChips').innerHTML = cand.matched_skills.length ? cand.matched_skills.map(function(s) { return '<span class="chip chip-orange">' + s + '</span>'; }).join('') : 'No direct matches';
+            document.getElementById('missingChips').innerHTML = (cand.missing_skills && cand.missing_skills.length) ? cand.missing_skills.map(function(s) { return '<span class="chip chip-red">' + s + '</span>'; }).join('') : 'All skills matched!';
+            document.getElementById('candidatesModal').style.display = 'none';
+        }
+    }
+</script>
+<!-- Smart AI Screening Assistant Modal -->
+<div id="screeningModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px; width:92%; max-width:650px; color:#f3f4f6;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="font-size:18px; color:white;">🔍 AI Screening Quick-Start &amp; Role Templates</h3>
+            <button onclick="document.getElementById('screeningModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:700;">✕ Close</button>
+        </div>
+        <p style="font-size:13px; color:#9ca3af; margin-bottom:14px;">கீழே உள்ள ஒரு Job Role-ஐ தேர்ந்தெடுத்தால், அதற்கான Job Description (JD) &amp; Skills தானாகவே ஃபார்மில் நிரப்பப்படும்:</p>
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px;">
+            <div onclick="applyRoleTemplate('AI Engineer', 'Python, Machine Learning, Deep Learning, FastAPI, TensorFlow, PyTorch, NLP, Git')" style="background:#262932; border:1px solid #2e323d; padding:12px; border-radius:10px; cursor:pointer;">
+                <strong style="color:#f97316; font-size:14px;">🤖 AI / ML Engineer</strong>
+                <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Python, ML, Deep Learning, FastAPI, NLP</div>
+            </div>
+            <div onclick="applyRoleTemplate('Python Backend Developer', 'Python, FastAPI, Django, MySQL, PostgreSQL, REST API, Docker, Git')" style="background:#262932; border:1px solid #2e323d; padding:12px; border-radius:10px; cursor:pointer;">
+                <strong style="color:#10b981; font-size:14px;">🐍 Python Developer</strong>
+                <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Python, FastAPI, Django, MySQL, REST API</div>
+            </div>
+            <div onclick="applyRoleTemplate('Data Analyst', 'Python, SQL, MySQL, Excel, Power BI, Pandas, NumPy, Data Visualization')" style="background:#262932; border:1px solid #2e323d; padding:12px; border-radius:10px; cursor:pointer;">
+                <strong style="color:#38bdf8; font-size:14px;">📊 Data Analyst</strong>
+                <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Python, SQL, Excel, Power BI, Pandas</div>
+            </div>
+            <div onclick="applyRoleTemplate('Full Stack Web Developer', 'HTML, CSS, JavaScript, React, Python, FastAPI, MySQL, Git')" style="background:#262932; border:1px solid #2e323d; padding:12px; border-radius:10px; cursor:pointer;">
+                <strong style="color:#fbbf24; font-size:14px;">💻 Full Stack Developer</strong>
+                <div style="font-size:11px; color:#9ca3af; margin-top:4px;">HTML, CSS, JS, React, Python, MySQL</div>
+            </div>
+        </div>
+
+        <div style="background:#262932; padding:12px; border-radius:10px; border-left:3px solid #f97316; font-size:12px; color:#d1d5db;">
+            <strong>💡 AI Screening Tip:</strong> 60% அல்லது அதற்கு மேல் Match Score பெறும் Candidates தானாகவே <strong>Shortlisted</strong> ஆகத் தேர்ந்தெடுக்கப்படுவார்கள்.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.nav li').forEach(function(item) {
+        if (item.innerText.includes('AI Screening')) {
+            item.addEventListener('click', function() {
+                document.getElementById('screeningModal').style.display = 'flex';
+            });
+        }
+    });
+
+    function applyRoleTemplate(role, jdSkills) {
+        document.getElementById('candRole').value = role;
+        document.getElementById('jd').value = jdSkills;
+        document.getElementById('screeningModal').style.display = 'none';
+        document.getElementById('candName').focus();
+    }
+</script>
+<style>
+    /* Full-Page Modal Styling (Dashboard டிசைன் மாறாமல் Full Screen View) */
+    #analyticsModal, #candidatesModal, #screeningModal {
+        padding: 0 !important;
+        background: #121316 !important;
+        align-items: stretch !important;
+        justify-content: stretch !important;
+    }
+    #analyticsModal > div, #candidatesModal > div, #screeningModal > div {
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        border-radius: 0 !important;
+        border: none !important;
+        padding: 32px 45px !important;
+        background: #121316 !important;
+        display: flex;
+        flex-direction: column;
+    }
+    #analyticsContent, #candidatesModalBody {
+        max-height: calc(100vh - 150px) !important;
+        background: #1e2026;
+        padding: 24px;
+        border-radius: 14px;
+        border: 1px solid #2e323d;
+    }
+</style>
+<!-- Full-Page Reports Modal -->
+<div id="reportsModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:999; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">📄 Hiring &amp; AI Screening Reports</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Complete summary of screened candidates and ATS evaluation report</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="/download-report" style="background:#10b981; color:white; text-decoration:none; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:700;">⬇️ Download CSV</a>
+            <button onclick="document.getElementById('reportsModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+        </div>
+    </div>
+
+    <div id="reportStatsRow" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:20px;"></div>
+
+    <div style="flex:1; overflow-y:auto; background:#1e2026; padding:20px; border-radius:14px; border:1px solid #2e323d;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate Name</th>
+                    <th>Applied Role</th>
+                    <th>Experience</th>
+                    <th>Match Score</th>
+                    <th>Status</th>
+                    <th>Matched Skills</th>
+                </tr>
+            </thead>
+            <tbody id="reportsTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.nav li').forEach(function(item) {
+        if (item.innerText.includes('Reports')) {
+            item.addEventListener('click', function() {
+                document.getElementById('reportsModal').style.display = 'flex';
+                renderReportsModal();
+            });
+        }
+    });
+
+    async function renderReportsModal() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var list = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var avgScore = list.length ? (list.reduce(function(sum, c) { return sum + c.score; }, 0) / list.length).toFixed(1) : 0;
+
+        document.getElementById('reportStatsRow').innerHTML =
+            '<div style="background:#1e2026; border:1px solid #2e323d; padding:16px; border-radius:12px;"><div style="font-size:11px; color:#9ca3af;">TOTAL SCREENED</div><div style="font-size:24px; font-weight:800; color:white; margin-top:4px;">' + data.total_resumes + '</div></div>' +
+            '<div style="background:#1e2026; border:1px solid #2e323d; padding:16px; border-radius:12px;"><div style="font-size:11px; color:#9ca3af;">SHORTLISTED (≥60%)</div><div style="font-size:24px; font-weight:800; color:#10b981; margin-top:4px;">' + data.shortlisted_count + '</div></div>' +
+            '<div style="background:#1e2026; border:1px solid #2e323d; padding:16px; border-radius:12px;"><div style="font-size:11px; color:#9ca3af;">AVERAGE MATCH SCORE</div><div style="font-size:24px; font-weight:800; color:#f97316; margin-top:4px;">' + avgScore + '%</div></div>';
+
+        if (!list.length) {
+            document.getElementById('reportsTableBody').innerHTML = '<tr><td colspan="7" style="text-align:center; color:#9ca3af; padding:20px;">No screening records available yet.</td></tr>';
+            return;
+        }
+
+        document.getElementById('reportsTableBody').innerHTML = list.map(function(c, i) {
+            var color = c.status === 'Shortlisted' ? '#10b981' : '#f97316';
+            return '<tr>' +
+                '<td><strong>#' + (i + 1) + '</strong></td>' +
+                '<td><strong>' + c.candidate_name + '</strong><br><span style="font-size:11px; color:#9ca3af;">' + c.filename + '</span></td>' +
+                '<td>' + c.job_role + '</td>' +
+                '<td>' + c.experience + '</td>' +
+                '<td><strong>' + c.score + '%</strong></td>' +
+                '<td style="color:' + color + '; font-weight:700;">' + c.status + '</td>' +
+                '<td>' + (c.matched_skills.join(', ') || 'None') + '</td>' +
+                '</tr>';
+        }).join('');
+    }
+</script>
+<!-- Standalone Full-Page AI Assistant (Interview Q&A + Email Invite) -->
+<div id="aiAssistantModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">🤖 AI HR Assistant: Interview Questions &amp; Invite Generator</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Select any screened candidate to generate custom interview questions and invitation emails</p>
+        </div>
+        <button onclick="document.getElementById('aiAssistantModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="margin-bottom:20px; max-width:450px;">
+        <label style="font-size:11px; color:#9ca3af; font-weight:700;">CHOOSE CANDIDATE</label>
+        <select id="assistantCandSelect" onchange="renderStandaloneAssistant()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin-top:6px; font-size:13px;"></select>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:22px; flex:1; overflow-y:auto;">
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 style="color:#f97316; font-size:15px;">🎯 Tailored Interview Questions</h4>
+                <button onclick="copyBoxText('standaloneQBox', this)" style="background:#262932; color:white; border:1px solid #2e323d; padding:5px 12px; border-radius:6px; font-size:11px; cursor:pointer;">📋 Copy</button>
+            </div>
+            <div id="standaloneQBox" style="background:#262932; padding:16px; border-radius:10px; font-size:13px; line-height:1.6; flex:1; overflow-y:auto; white-space:pre-line; color:#e5e7eb;"></div>
+        </div>
+
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 style="color:#10b981; font-size:15px;">✉️ Interview Invitation Email</h4>
+                <button onclick="copyBoxText('standaloneEmailBox', this)" style="background:#262932; color:white; border:1px solid #2e323d; padding:5px 12px; border-radius:6px; font-size:11px; cursor:pointer;">📋 Copy</button>
+            </div>
+            <div id="standaloneEmailBox" style="background:#262932; padding:16px; border-radius:10px; font-size:13px; line-height:1.6; flex:1; overflow-y:auto; white-space:pre-line; color:#e5e7eb;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var assistantListCache = [];
+
+    (function addAssistantNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '🤖 AI Assistant';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('aiAssistantModal').style.display = 'flex';
+            await initAssistantDropdown();
+        });
+        navList.appendChild(li);
+    })();
+
+    async function initAssistantDropdown() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        assistantListCache = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var sel = document.getElementById('assistantCandSelect');
+        if (!assistantListCache.length) {
+            sel.innerHTML = '<option>No candidates screened yet</option>';
+            document.getElementById('standaloneQBox').innerText = 'முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+            document.getElementById('standaloneEmailBox').innerText = 'முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+            return;
+        }
+        sel.innerHTML = assistantListCache.map(function(c, idx) {
+            return '<option value="' + idx + '">#' + (idx + 1) + ' ' + c.candidate_name + ' — ' + c.job_role + ' (' + c.score + '%)</option>';
+        }).join('');
+        renderStandaloneAssistant();
+    }
+
+    function renderStandaloneAssistant() {
+        var c = assistantListCache[document.getElementById('assistantCandSelect').value];
+        if (!c) return;
+        var matched = c.matched_skills || [];
+        var missing = c.missing_skills || [];
+
+        var qText = '1. [Role Fit] Tell us about your hands-on experience relevant to ' + c.job_role + ' (' + c.experience + ').\n\n' +
+            '2. [Core Strength] You matched "' + (matched[0] || 'key skills') + '". Explain a real-world problem you solved using this skill.\n\n' +
+            '3. [Technical Depth] ' + (matched[1] ? 'How have you used "' + matched[1] + '" in your previous projects or workflows?' : 'How do you test and debug your work before deployment?') + '\n\n' +
+            '4. [Skill Gap Check] ' + (missing[0] ? 'We noticed "' + missing[0] + '" is missing from your resume. How quickly can you learn and adapt to it?' : 'You matched all required skills! What advanced tools are you learning next?') + '\n\n' +
+            '5. [Scenario] Describe a challenging technical obstacle you faced and how you resolved it.';
+
+        var emailText = 'Subject: Interview Invitation — ' + c.job_role + ' at Resume World\n\n' +
+            'Dear ' + c.candidate_name + ',\n\n' +
+            'We reviewed your profile for the ' + c.job_role + ' position (ATS Match Score: ' + c.score + '%) and would like to invite you for an interview.\n\n' +
+            '📅 Date: [Select Date]\n' +
+            '⏰ Time: [Select Time]\n' +
+            '📍 Mode: Online / In-Person\n\n' +
+            'Please reply to confirm your availability.\n\n' +
+            'Best regards,\n' +
+            'Recruitment Team, Resume World';
+
+        document.getElementById('standaloneQBox').innerText = qText;
+        document.getElementById('standaloneEmailBox').innerText = emailText;
+    }
+
+    function copyBoxText(boxId, btn) {
+        navigator.clipboard.writeText(document.getElementById(boxId).innerText);
+        btn.innerText = '✅ Copied!';
+        setTimeout(function() { btn.innerText = '📋 Copy'; }, 2000);
+    }
+</script>
+<!-- Standalone Full-Page Side-by-Side Candidate Comparison -->
+<div id="compareModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">⚖️ Side-by-Side Candidate Comparison</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Compare two candidates directly on ATS score, matched skills, and role fit</p>
+        </div>
+        <button onclick="document.getElementById('compareModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px;">
+        <div>
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT CANDIDATE 1</label>
+            <select id="compSelect1" onchange="renderComparison()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin-top:6px; font-size:13px;"></select>
+        </div>
+        <div>
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT CANDIDATE 2</label>
+            <select id="compSelect2" onchange="renderComparison()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin-top:6px; font-size:13px;"></select>
+        </div>
+    </div>
+
+    <div id="compareCardsGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:22px; flex:1; overflow-y:auto;"></div>
+</div>
+
+<script>
+    var compareListCache = [];
+
+    (function addCompareNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '⚖️ Compare';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('compareModal').style.display = 'flex';
+            await initCompareDropdowns();
+        });
+        navList.appendChild(li);
+    })();
+
+    async function initCompareDropdowns() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        compareListCache = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var sel1 = document.getElementById('compSelect1');
+        var sel2 = document.getElementById('compSelect2');
+
+        if (!compareListCache.length) {
+            document.getElementById('compareCardsGrid').innerHTML = '<div style="color:#9ca3af; padding:20px;">ஒப்பிடுவதற்கு முதலில் Dashboard-ல் ரெஸ்யூம்களை அப்லோட் செய்யவும்.</div>';
+            return;
+        }
+
+        var optionsHtml = compareListCache.map(function(c, idx) {
+            return '<option value="' + idx + '">#' + (idx + 1) + ' ' + c.candidate_name + ' — ' + c.job_role + ' (' + c.score + '%)</option>';
+        }).join('');
+
+        sel1.innerHTML = optionsHtml;
+        sel2.innerHTML = optionsHtml;
+        if (compareListCache.length > 1) sel2.selectedIndex = 1;
+        renderComparison();
+    }
+
+    function renderComparison() {
+        var c1 = compareListCache[document.getElementById('compSelect1').value];
+        var c2 = compareListCache[document.getElementById('compSelect2').value];
+        if (!c1 || !c2) return;
+
+        function buildCard(c, other) {
+            var isWinner = c.score > other.score;
+            var borderStyle = isWinner ? 'border: 2px solid #10b981;' : 'border: 1px solid #2e323d;';
+            var badge = isWinner ? '<span style="background:rgba(16,185,129,0.2); color:#10b981; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:700; margin-left:8px;">🏆 Higher Match</span>' : '';
+            var matched = (c.matched_skills && c.matched_skills.length) ? c.matched_skills.map(function(s) { return '<span class="chip chip-orange">' + s + '</span>'; }).join('') : '<span style="color:#9ca3af; font-size:12px;">None</span>';
+            var missing = (c.missing_skills && c.missing_skills.length) ? c.missing_skills.map(function(s) { return '<span class="chip chip-red">' + s + '</span>'; }).join('') : '<span style="color:#10b981; font-size:12px;">All Matched!</span>';
+
+            return '<div style="background:#1e2026; ' + borderStyle + ' border-radius:14px; padding:24px;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">' +
+                '<div><h4 style="font-size:18px; color:white;">' + c.candidate_name + badge + '</h4>' +
+                '<div style="font-size:13px; color:#f97316; margin-top:4px;">' + c.job_role + ' • ' + c.experience + '</div></div>' +
+                '<div style="font-size:28px; font-weight:800; color:' + (c.score >= 60 ? '#10b981' : '#f97316') + ';">' + c.score + '%</div></div>' +
+                '<div style="font-size:11px; color:#9ca3af; font-weight:700; margin:16px 0 8px;">✅ MATCHED SKILLS (' + (c.matched_skills ? c.matched_skills.length : 0) + ')</div>' +
+                '<div>' + matched + '</div>' +
+                '<div style="font-size:11px; color:#9ca3af; font-weight:700; margin:18px 0 8px;">⚠️ MISSING SKILLS (' + (c.missing_skills ? c.missing_skills.length : 0) + ')</div>' +
+                '<div>' + missing + '</div></div>';
+        }
+
+        document.getElementById('compareCardsGrid').innerHTML = buildCard(c1, c2) + buildCard(c2, c1);
+    }
+</script>
+<!-- Standalone Full-Page Interview Scheduler -->
+<div id="interviewsModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">📅 Interview Scheduler &amp; Tracking</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Schedule interviews for shortlisted candidates and track upcoming slots</p>
+        </div>
+        <button onclick="document.getElementById('interviewsModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:24px; flex:1; overflow-y:auto;">
+        <!-- Left Form: Schedule New Interview -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; height:fit-content;">
+            <h4 style="color:#f97316; font-size:15px; margin-bottom:14px;">➕ Schedule New Interview</h4>
+            
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT CANDIDATE</label>
+            <select id="schedCandSelect" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;"></select>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div>
+                    <label style="font-size:11px; color:#9ca3af; font-weight:700;">INTERVIEW DATE</label>
+                    <input type="date" id="schedDate" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:9px; border-radius:8px; margin-top:5px; font-size:13px;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:#9ca3af; font-weight:700;">TIME SLOT</label>
+                    <input type="time" id="schedTime" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:9px; border-radius:8px; margin-top:5px; font-size:13px;">
+                </div>
+            </div>
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">INTERVIEW MODE</label>
+            <select id="schedMode" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 16px; font-size:13px;">
+                <option value="Google Meet (Online)">🎥 Google Meet (Online)</option>
+                <option value="In-Person Office">🏢 In-Person Office</option>
+                <option value="Technical Phone Screen">📞 Technical Phone Screen</option>
+            </select>
+
+            <button onclick="saveInterviewSchedule()" style="width:100%; background:#10b981; color:white; border:none; padding:11px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px;">✅ Confirm Schedule</button>
+        </div>
+
+        <!-- Right List: Scheduled Interviews -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; overflow-y:auto;">
+            <h4 style="color:white; font-size:15px; margin-bottom:14px;">📋 Scheduled Interviews List</h4>
+            <div id="scheduledListBody" style="font-size:13px; color:#9ca3af;">No interviews scheduled yet.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var scheduledInterviews = JSON.parse(localStorage.getItem('rw_interviews') || '[]');
+
+    (function addInterviewsNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '📅 Interviews';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('interviewsModal').style.display = 'flex';
+            await initInterviewDropdown();
+            renderScheduledList();
+        });
+        navList.appendChild(li);
+    })();
+
+    async function initInterviewDropdown() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var sel = document.getElementById('schedCandSelect');
+        if (!data.candidates.length) {
+            sel.innerHTML = '<option value="">No candidates screened yet</option>';
+            return;
+        }
+        sel.innerHTML = data.candidates.map(function(c) {
+            return '<option value="' + c.candidate_name + ' | ' + c.job_role + ' | ' + c.score + '%">' + c.candidate_name + ' — ' + c.job_role + ' (' + c.score + '%)</option>';
+        }).join('');
+    }
+
+    function saveInterviewSchedule() {
+        var candVal = document.getElementById('schedCandSelect').value;
+        var dateVal = document.getElementById('schedDate').value;
+        var timeVal = document.getElementById('schedTime').value;
+        var modeVal = document.getElementById('schedMode').value;
+
+        if (!candVal || !dateVal || !timeVal) {
+            alert('Candidate, Date, மற்றும் Time அனைத்தையும் தேர்ந்தெடுக்கவும்!');
+            return;
+        }
+        scheduledInterviews.push({ candidate: candVal, date: dateVal, time: timeVal, mode: modeVal });
+        localStorage.setItem('rw_interviews', JSON.stringify(scheduledInterviews));
+        renderScheduledList();
+    }
+
+    function deleteInterview(idx) {
+        scheduledInterviews.splice(idx, 1);
+        localStorage.setItem('rw_interviews', JSON.stringify(scheduledInterviews));
+        renderScheduledList();
+    }
+
+    function renderScheduledList() {
+        var box = document.getElementById('scheduledListBody');
+        if (!scheduledInterviews.length) {
+            box.innerHTML = '<div style="text-align:center; padding:30px; color:#9ca3af;">இன்னும் எந்த இன்டர்வியூவும் திட்டமிடப்படவில்லை. இடதுபக்கம் தேதி &amp; நேரம் கொடுத்து சேமிக்கவும்.</div>';
+            return;
+        }
+        box.innerHTML = scheduledInterviews.map(function(item, i) {
+            return '<div style="display:flex; justify-content:space-between; align-items:center; background:#262932; padding:14px; border-radius:10px; margin-bottom:10px; border:1px solid #2e323d;">' +
+                '<div><strong style="color:white; font-size:14px;">' + item.candidate + '</strong>' +
+                '<div style="font-size:12px; color:#10b981; margin-top:4px;">📅 ' + item.date + ' &bull; ⏰ ' + item.time + ' &bull; ' + item.mode + '</div></div>' +
+                '<button onclick="deleteInterview(' + i + ')" style="background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.4); padding:5px 10px; border-radius:6px; font-size:11px; cursor:pointer;">🗑️ Remove</button>' +
+                '</div>';
+        }).join('');
+    }
+</script>
+<!-- Standalone Full-Page Bulk Resume Screening -->
+<div id="bulkModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">📂 Bulk Resume Screening (Multi-File Upload)</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Select multiple PDF/DOCX resumes at once to screen and rank all candidates automatically</p>
+        </div>
+        <button onclick="document.getElementById('bulkModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:24px; flex:1; overflow-y:auto;">
+        <!-- Left Box: Bulk Upload Form -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; height:fit-content;">
+            <h4 style="color:#f97316; font-size:15px; margin-bottom:14px;">⚡ Batch Upload Settings</h4>
+            
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">APPLIED JOB ROLE (FOR ALL FILES)</label>
+            <input type="text" id="bulkRole" placeholder="e.g., AI Engineer" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">JOB DESCRIPTION (JD) &amp; REQUIRED SKILLS</label>
+            <textarea id="bulkJd" rows="3" placeholder="e.g., Python, FastAPI, MySQL, Machine Learning, Git" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;"></textarea>
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT MULTIPLE RESUMES (PDF / DOCX)</label>
+            <input type="file" id="bulkFilesInput" accept=".pdf,.docx" multiple style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 16px; font-size:13px;">
+
+            <button onclick="runBulkScreening()" id="bulkStartBtn" style="width:100%; background:#f97316; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px;">🚀 Screen All Resumes Now</button>
+            <div id="bulkProgressText" style="font-size:12px; color:#10b981; margin-top:10px; text-align:center;"></div>
+        </div>
+
+        <!-- Right Box: Live Batch Results -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; overflow-y:auto;">
+            <h4 style="color:white; font-size:15px; margin-bottom:14px;">🏆 Batch Screening Results</h4>
+            <div id="bulkResultsBody" style="font-size:13px; color:#9ca3af;">Select multiple files on the left and click "Screen All Resumes Now".</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function addBulkNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '📂 Bulk Screening';
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('bulkModal').style.display = 'flex';
+        });
+        navList.appendChild(li);
+    })();
+
+    async function runBulkScreening() {
+        var role = document.getElementById('bulkRole').value.trim();
+        var jd = document.getElementById('bulkJd').value.trim();
+        var files = document.getElementById('bulkFilesInput').files;
+
+        if (!role || !jd || !files.length) {
+            alert('Job Role, JD Skills மற்றும் குறைந்தது 1 Resume ஃபைலாவது தேர்ந்தெடுக்கவும்!');
+            return;
+        }
+
+        var btn = document.getElementById('bulkStartBtn');
+        var prog = document.getElementById('bulkProgressText');
+        var resBox = document.getElementById('bulkResultsBody');
+        btn.disabled = true;
+        btn.innerText = '⏳ Screening Batch...';
+        resBox.innerHTML = '';
+
+        var batchResults = [];
+
+        for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            prog.innerText = 'Processing ' + (i + 1) + ' of ' + files.length + ': ' + f.name;
+            var autoName = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+
+            var fd = new FormData();
+            fd.append('candidate_name', autoName);
+            fd.append('job_role', role);
+            fd.append('experience', 'Auto-Detected');
+            fd.append('job_description', jd);
+            fd.append('file', f);
+
+            try {
+                var response = await fetch('/analyze-resume', { method: 'POST', body: fd });
+                var data = await response.json();
+                if (response.ok) {
+                    batchResults.push(data);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        batchResults.sort(function(a, b) { return b.numeric_score - a.numeric_score; });
+
+        resBox.innerHTML = batchResults.map(function(item, idx) {
+            var color = item.numeric_score >= 60 ? '#10b981' : '#f97316';
+            return '<div style="display:flex; justify-content:space-between; align-items:center; background:#262932; padding:12px 14px; border-radius:10px; margin-bottom:10px; border:1px solid #2e323d;">' +
+                '<div><strong style="color:white;">#' + (idx + 1) + ' ' + item.candidate_name + '</strong>' +
+                '<div style="font-size:11px; color:#9ca3af; margin-top:3px;">Matched: ' + (item.matched_skills.join(', ') || 'None') + '</div></div>' +
+                '<div style="font-weight:800; color:' + color + '; font-size:16px;">' + item.match_score + '</div>' +
+                '</div>';
+        }).join('');
+
+        prog.innerText = '✅ Completed! ' + batchResults.length + ' resumes screened & added to Dashboard.';
+        btn.disabled = false;
+        btn.innerText = '🚀 Screen All Resumes Now';
+        if (typeof refreshData === 'function') await refreshData();
+    }
+</script>
+Apr<!-- Standalone Full-Page Settings & ATS Rules -->
+<div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">⚙️ ATS Settings &amp; System Controls</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Customize shortlisting threshold, company details, and manage saved browser data</p>
+        </div>
+        <button onclick="document.getElementById('settingsModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:950px;">
+        <!-- Left Box: ATS Scoring Rules -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px;">
+            <h4 style="color:#f97316; font-size:16px; margin-bottom:14px;">🎯 Shortlisting Cutoff Threshold</h4>
+            <p style="font-size:12px; color:#9ca3af; margin-bottom:14px;">எத்தனை சதவீதத்திற்கு (Match Score %) மேல் எடுப்பவர்களை "Shortlisted" எனக் காட்ட வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்:</p>
+            
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">MINIMUM PASS SCORE (%)</label>
+            <input type="number" id="cutoffInput" min="10" max="100" value="60" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin:6px 0 14px; font-size:14px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">COMPANY / HR TEAM NAME (FOR EMAILS)</label>
+            <input type="text" id="companyNameInput" value="Resume World" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin:6px 0 16px; font-size:14px;">
+
+            <button onclick="saveAtsSettings()" style="width:100%; background:#10b981; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px;">💾 Save Settings</button>
+            <div id="settingsSavedMsg" style="font-size:12px; color:#10b981; margin-top:10px; text-align:center;"></div>
+        </div>
+
+        <!-- Right Box: Data & Reset Controls -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px;">
+            <h4 style="color:#38bdf8; font-size:16px; margin-bottom:14px;">🛠️ System Info &amp; Cache Management</h4>
+            <div style="background:#262932; padding:14px; border-radius:10px; font-size:13px; line-height:1.7; margin-bottom:16px; border:1px solid #2e323d;">
+                <div><strong>Platform:</strong> Resume World Enterprise ATS v2.0</div>
+                <div><strong>AI Engine:</strong> FastAPI + NLP Keyword Matcher</div>
+                <div><strong>Active Modules:</strong> 9 Modules Online</div>
+            </div>
+
+            <button onclick="clearLocalSchedules()" style="width:100%; background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.4); padding:11px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px; margin-bottom:10px;">🗑️ Clear Scheduled Interviews</button>
+            <button onclick="location.reload()" style="width:100%; background:#262932; color:white; border:1px solid #2e323d; padding:11px; border-radius:8px; font-weight:700; cursor:pointer; font-size:13px;">🔄 Refresh Dashboard Cache</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function addSettingsNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '⚙️ Settings';
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('cutoffInput').value = localStorage.getItem('rw_cutoff') || '60';
+            document.getElementById('companyNameInput').value = localStorage.getItem('rw_company') || 'Resume World';
+            document.getElementById('settingsModal').style.display = 'flex';
+        });
+        navList.appendChild(li);
+    })();
+
+    function saveAtsSettings() {
+        var cutoff = document.getElementById('cutoffInput').value || '60';
+        var comp = document.getElementById('companyNameInput').value || 'Resume World';
+        localStorage.setItem('rw_cutoff', cutoff);
+        localStorage.setItem('rw_company', comp);
+        document.getElementById('settingsSavedMsg').innerText = '✅ Settings saved! Shortlist threshold set to ' + cutoff + '%.';
+        setTimeout(function() { document.getElementById('settingsSavedMsg').innerText = ''; }, 3000);
+    }
+
+    function clearLocalSchedules() {
+        localStorage.removeItem('rw_interviews');
+        if (typeof scheduledInterviews !== 'undefined') scheduledInterviews = [];
+        alert('✅ All scheduled interview records cleared!');
+    }
+</script>
+<!-- Standalone Full-Page AI Resume Optimizer & Summary Generator -->
+<div id="resumeOptModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">✨ AI Resume Optimizer &amp; ATS Booster</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Generate ATS-friendly resume summaries and missing-skill bullet points for any candidate</p>
+        </div>
+        <button onclick="document.getElementById('resumeOptModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="margin-bottom:18px; max-width:450px;">
+        <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT CANDIDATE TO OPTIMIZE</label>
+        <select id="optCandSelect" onchange="renderResumeOptimizer()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:11px; border-radius:8px; margin-top:6px; font-size:13px;"></select>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:22px; flex:1; overflow-y:auto;">
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 style="color:#f97316; font-size:15px;">📝 ATS-Optimized Professional Summary</h4>
+                <button onclick="copyOptBox('optSummaryBox', this)" style="background:#262932; color:white; border:1px solid #2e323d; padding:5px 12px; border-radius:6px; font-size:11px; cursor:pointer;">📋 Copy</button>
+            </div>
+            <div id="optSummaryBox" style="background:#262932; padding:16px; border-radius:10px; font-size:13px; line-height:1.6; flex:1; white-space:pre-line; color:#e5e7eb;"></div>
+        </div>
+
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 style="color:#10b981; font-size:15px;">🚀 Recommended Resume Improvements</h4>
+                <button onclick="copyOptBox('optTipsBox', this)" style="background:#262932; color:white; border:1px solid #2e323d; padding:5px 12px; border-radius:6px; font-size:11px; cursor:pointer;">📋 Copy</button>
+            </div>
+            <div id="optTipsBox" style="background:#262932; padding:16px; border-radius:10px; font-size:13px; line-height:1.6; flex:1; white-space:pre-line; color:#e5e7eb;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var optListCache = [];
+
+    (function addOptimizerNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '✨ Resume Booster';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('resumeOptModal').style.display = 'flex';
+            await initOptimizerDropdown();
+        });
+        navList.appendChild(li);
+    })();
+
+    async function initOptimizerDropdown() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        optListCache = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var sel = document.getElementById('optCandSelect');
+        if (!optListCache.length) {
+            sel.innerHTML = '<option>No candidates screened yet</option>';
+            document.getElementById('optSummaryBox').innerText = 'முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+            document.getElementById('optTipsBox').innerText = 'முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+            return;
+        }
+        sel.innerHTML = optListCache.map(function(c, idx) {
+            return '<option value="' + idx + '">' + c.candidate_name + ' — ' + c.job_role + ' (Current: ' + c.score + '%)</option>';
+        }).join('');
+        renderResumeOptimizer();
+    }
+
+    function renderResumeOptimizer() {
+        var c = optListCache[document.getElementById('optCandSelect').value];
+        if (!c) return;
+        var matched = (c.matched_skills && c.matched_skills.length) ? c.matched_skills.join(', ') : 'core technical skills';
+        var missing = c.missing_skills || [];
+
+        var summaryText = 'PROFESSIONAL SUMMARY FOR ' + c.candidate_name.toUpperCase() + ':\n\n' +
+            '"Results-driven ' + c.job_role + ' (' + c.experience + ') with strong hands-on expertise in ' + matched + '. Proven ability to design scalable solutions, collaborate across teams, and deliver high-impact projects aligned with modern industry standards."';
+
+        var tipsText = 'ACTIONABLE ATS SCORE BOOSTERS:\n\n';
+        if (missing.length > 0) {
+            tipsText += '1. Add Missing Keywords: Include "' + missing.join(', ') + '" in your Skills and Project descriptions.\n\n';
+            tipsText += '2. Sample Bullet Point to Add:\n• "Engineered and deployed end-to-end modules utilizing ' + missing.slice(0, 2).join(' and ') + ', improving workflow efficiency."\n\n';
+        } else {
+            tipsText += '1. Great Job! All required JD keywords are already present in your resume.\n\n';
+        }
+        tipsText += '3. Quantify Achievements: Add numbers/metrics (e.g., "Reduced processing time by 30%") to stand out to recruiters.';
+
+        document.getElementById('optSummaryBox').innerText = summaryText;
+        document.getElementById('optTipsBox').innerText = tipsText;
+    }
+
+    function copyOptBox(boxId, btn) {
+        navigator.clipboard.writeText(document.getElementById(boxId).innerText);
+        btn.innerText = '✅ Copied!';
+        setTimeout(function() { btn.innerText = '📋 Copy'; }, 2000);
+    }
+</script>
+<!-- Standalone Full-Page Salary Estimator & Offer Letter Generator -->
+<div id="offerModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">💼 Salary Estimator &amp; Offer Letter Generator</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Calculate competitive CTC packages and generate ready-to-send offer letters</p>
+        </div>
+        <button onclick="document.getElementById('offerModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:24px; flex:1; overflow-y:auto;">
+        <!-- Left Box: Offer Details -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; height:fit-content;">
+            <h4 style="color:#f97316; font-size:15px; margin-bottom:14px;">⚙️ Offer Configuration</h4>
+            
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">SELECT SELECTED CANDIDATE</label>
+            <select id="offerCandSelect" onchange="generateOfferLetter()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;"></select>
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">ANNUAL SALARY PACKAGE (CTC IN ₹ LPA)</label>
+            <input type="text" id="offerCtcInput" value="6.5 LPA" oninput="generateOfferLetter()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">JOINING DATE</label>
+            <input type="date" id="offerJoinDate" onchange="generateOfferLetter()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">WORK LOCATION</label>
+            <input type="text" id="offerLocation" value="Chennai / Hybrid" oninput="generateOfferLetter()" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 16px; font-size:13px;">
+
+            <button onclick="copyOfferText(this)" style="width:100%; background:#10b981; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px;">📋 Copy Offer Letter</button>
+        </div>
+
+        <!-- Right Box: Offer Letter Preview -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:24px; display:flex; flex-direction:column;">
+            <h4 style="color:#10b981; font-size:15px; margin-bottom:12px;">📜 Official Offer Letter Preview</h4>
+            <div id="offerPreviewBox" style="background:#262932; padding:20px; border-radius:10px; font-size:13px; line-height:1.7; flex:1; overflow-y:auto; white-space:pre-line; color:#e5e7eb; border:1px solid #2e323d;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var offerListCache = [];
+
+    (function addOfferNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '💼 Offer Letter';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('offerModal').style.display = 'flex';
+            await initOfferDropdown();
+        });
+        navList.appendChild(li);
+    })();
+
+    async function initOfferDropdown() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        offerListCache = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+
+        var sel = document.getElementById('offerCandSelect');
+        if (!offerListCache.length) {
+            sel.innerHTML = '<option>No candidates screened yet</option>';
+            document.getElementById('offerPreviewBox').innerText = 'முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+            return;
+        }
+        sel.innerHTML = offerListCache.map(function(c, idx) {
+            return '<option value="' + idx + '">' + c.candidate_name + ' — ' + c.job_role + ' (' + c.score + '%)</option>';
+        }).join('');
+        generateOfferLetter();
+    }
+
+    function generateOfferLetter() {
+        var c = offerListCache[document.getElementById('offerCandSelect').value];
+        if (!c) return;
+        var comp = localStorage.getItem('rw_company') || 'Resume World';
+        var ctc = document.getElementById('offerCtcInput').value || '6.5 LPA';
+        var joinDate = document.getElementById('offerJoinDate').value || '[Select Joining Date]';
+        var loc = document.getElementById('offerLocation').value || 'Chennai / Hybrid';
+
+        var letter = 'OFFER OF EMPLOYMENT\n' +
+            '========================================\n\n' +
+            'Date: ' + new Date().toLocaleDateString() + '\n' +
+            'To: ' + c.candidate_name + '\n\n' +
+            'Dear ' + c.candidate_name + ',\n\n' +
+            'We are pleased to offer you the position of ' + c.job_role + ' at ' + comp + '. Based on your strong technical skills and AI screening evaluation (' + c.score + '% Match Score), we believe you will be a valuable addition to our team.\n\n' +
+            '• Position: ' + c.job_role + '\n' +
+            '• Experience Level: ' + c.experience + '\n' +
+            '• Annual Compensation (CTC): ₹ ' + ctc + '\n' +
+            '• Work Location: ' + loc + '\n' +
+            '• Expected Date of Joining: ' + joinDate + '\n\n' +
+            'Please sign and return a copy of this letter to confirm your acceptance of this offer.\n\n' +
+            'Warm Regards,\n' +
+            'HR & Talent Acquisition Team\n' +
+            comp;
+
+        document.getElementById('offerPreviewBox').innerText = letter;
+    }
+
+    function copyOfferText(btn) {
+        navigator.clipboard.writeText(document.getElementById('offerPreviewBox').innerText);
+        btn.innerText = '✅ Offer Letter Copied!';
+        setTimeout(function() { btn.innerText = '📋 Copy Offer Letter'; }, 2000);
+    }
+</script>
+<!-- Standalone Full-Page Public Career Portal & Job Board -->
+<div id="careerPortalModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">🌐 Public Career Portal &amp; Open Positions</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Live job board view — click "Apply &amp; Screen" on any role to test candidate application</p>
+        </div>
+        <button onclick="document.getElementById('careerPortalModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:24px; flex:1; overflow-y:auto;">
+        <!-- Left Box: Post New Job Opening -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; height:fit-content;">
+            <h4 style="color:#f97316; font-size:15px; margin-bottom:14px;">➕ Publish New Job Opening</h4>
+            
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">JOB TITLE</label>
+            <input type="text" id="newJobTitle" placeholder="e.g., Cloud DevOps Engineer" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">LOCATION &amp; TYPE</label>
+            <input type="text" id="newJobLoc" placeholder="e.g., Chennai • Full-Time" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 12px; font-size:13px;">
+
+            <label style="font-size:11px; color:#9ca3af; font-weight:700;">REQUIRED SKILLS (JD)</label>
+            <textarea id="newJobSkills" rows="3" placeholder="e.g., AWS, Docker, Kubernetes, Linux, CI/CD, Python" style="width:100%; background:#262932; border:1px solid #2e323d; color:white; padding:10px; border-radius:8px; margin:6px 0 16px; font-size:13px;"></textarea>
+
+            <button onclick="publishNewJob()" style="width:100%; background:#10b981; color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px;">🚀 Publish to Career Portal</button>
+        </div>
+
+        <!-- Right Box: Active Job Openings Cards -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:22px; overflow-y:auto;">
+            <h4 style="color:white; font-size:15px; margin-bottom:14px;">🔥 Active Job Openings</h4>
+            <div id="careerJobsGrid" style="display:grid; grid-template-columns:1fr; gap:12px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var defaultJobs = [
+        { title: 'AI / Machine Learning Engineer', loc: 'Chennai / Hybrid • Full-Time', skills: 'Python, Machine Learning, Deep Learning, FastAPI, MySQL, Git' },
+        { title: 'Python Backend Developer', loc: 'Bengaluru / Remote • Full-Time', skills: 'Python, FastAPI, Django, PostgreSQL, REST API, Docker' },
+        { title: 'Data Scientist & Analyst', loc: 'Chennai • Full-Time', skills: 'Python, SQL, Pandas, NumPy, Power BI, Statistics, Machine Learning' }
+    ];
+    var careerJobsList = JSON.parse(localStorage.getItem('rw_career_jobs') || 'null') || defaultJobs;
+
+    (function addCareerNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '🌐 Career Portal';
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('careerPortalModal').style.display = 'flex';
+            renderCareerJobs();
+        });
+        navList.appendChild(li);
+    })();
+
+    function publishNewJob() {
+        var title = document.getElementById('newJobTitle').value.trim();
+        var loc = document.getElementById('newJobLoc').value.trim() || 'Remote • Full-Time';
+        var skills = document.getElementById('newJobSkills').value.trim();
+        if (!title || !skills) {
+            alert('Job Title மற்றும் Required Skills இரண்டையும் நிரப்பவும்!');
+            return;
+        }
+        careerJobsList.unshift({ title: title, loc: loc, skills: skills });
+        localStorage.setItem('rw_career_jobs', JSON.stringify(careerJobsList));
+        document.getElementById('newJobTitle').value = '';
+        document.getElementById('newJobLoc').value = '';
+        document.getElementById('newJobSkills').value = '';
+        renderCareerJobs();
+    }
+
+    function applyToCareerJob(idx) {
+        var job = careerJobsList[idx];
+        if (!job) return;
+        document.getElementById('candRole').value = job.title;
+        document.getElementById('jd').value = job.skills;
+        document.getElementById('careerPortalModal').style.display = 'none';
+        document.getElementById('candName').focus();
+    }
+
+    function renderCareerJobs() {
+        var box = document.getElementById('careerJobsGrid');
+        box.innerHTML = careerJobsList.map(function(j, i) {
+            return '<div style="display:flex; justify-content:space-between; align-items:center; background:#262932; padding:16px; border-radius:12px; border:1px solid #2e323d;">' +
+                '<div><strong style="color:white; font-size:15px;">' + j.title + '</strong>' +
+                '<div style="font-size:12px; color:#10b981; margin-top:3px;">📍 ' + j.loc + '</div>' +
+                '<div style="font-size:12px; color:#9ca3af; margin-top:6px;">Skills: ' + j.skills + '</div></div>' +
+                '<button onclick="applyToCareerJob(' + i + ')" style="background:#f97316; color:white; border:none; padding:9px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0; margin-left:12px;">✨ Apply &amp; Screen</button>' +
+                '</div>';
+        }).join('');
+    }
+</script>
+<!-- Standalone Full-Page Hiring Pipeline (Kanban Board) -->
+<div id="pipelineModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">🔄 Visual Hiring Pipeline (Kanban Board)</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Track candidates across hiring stages and advance them with one click</p>
+        </div>
+        <button onclick="document.getElementById('pipelineModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; flex:1; overflow-y:auto;">
+        <!-- Stage 1 -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:16px; display:flex; flex-direction:column;">
+            <h4 style="color:#9ca3af; font-size:13px; margin-bottom:12px; border-bottom:1px solid #2e323d; padding-bottom:8px;">📥 1. SCREENED POOL</h4>
+            <div id="pipeCol0" style="flex:1; overflow-y:auto;"></div>
+        </div>
+        <!-- Stage 2 -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:16px; display:flex; flex-direction:column;">
+            <h4 style="color:#38bdf8; font-size:13px; margin-bottom:12px; border-bottom:1px solid #2e323d; padding-bottom:8px;">⭐ 2. SHORTLISTED</h4>
+            <div id="pipeCol1" style="flex:1; overflow-y:auto;"></div>
+        </div>
+        <!-- Stage 3 -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:16px; display:flex; flex-direction:column;">
+            <h4 style="color:#f97316; font-size:13px; margin-bottom:12px; border-bottom:1px solid #2e323d; padding-bottom:8px;">📅 3. INTERVIEW ROUND</h4>
+            <div id="pipeCol2" style="flex:1; overflow-y:auto;"></div>
+        </div>
+        <!-- Stage 4 -->
+        <div style="background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:16px; display:flex; flex-direction:column;">
+            <h4 style="color:#10b981; font-size:13px; margin-bottom:12px; border-bottom:1px solid #2e323d; padding-bottom:8px;">🎉 4. SELECTED / HIRED</h4>
+            <div id="pipeCol3" style="flex:1; overflow-y:auto;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var pipelineStages = JSON.parse(localStorage.getItem('rw_pipeline_stages') || '{}');
+
+    (function addPipelineNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '🔄 Hiring Pipeline';
+        li.addEventListener('click', async function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('pipelineModal').style.display = 'flex';
+            await renderHiringPipeline();
+        });
+        navList.appendChild(li);
+    })();
+
+    function moveCandidateStage(name, nextStage) {
+        pipelineStages[name] = nextStage;
+        localStorage.setItem('rw_pipeline_stages', JSON.stringify(pipelineStages));
+        renderHiringPipeline();
+    }
+
+    async function renderHiringPipeline() {
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var cols = [
+            document.getElementById('pipeCol0'),
+            document.getElementById('pipeCol1'),
+            document.getElementById('pipeCol2'),
+            document.getElementById('pipeCol3')
+        ];
+        cols.forEach(function(c) { c.innerHTML = ''; });
+
+        if (!data.candidates.length) {
+            cols[0].innerHTML = '<div style="font-size:12px; color:#9ca3af; text-align:center; padding:20px;">No candidates yet.</div>';
+            return;
+        }
+
+        data.candidates.forEach(function(c) {
+            var defaultStage = c.score >= 60 ? 1 : 0;
+            var stage = (pipelineStages[c.candidate_name] !== undefined) ? pipelineStages[c.candidate_name] : defaultStage;
+            var safeName = c.candidate_name.replace(/'/g, "\\'");
+
+            var actionBtn = '';
+            if (stage < 3) {
+                actionBtn = '<button onclick="moveCandidateStage(\'' + safeName + '\', ' + (stage + 1) + ')" style="margin-top:8px; width:100%; background:#f97316; color:white; border:none; padding:6px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Move Next ➡️</button>';
+            } else {
+                actionBtn = '<div style="margin-top:8px; text-align:center; font-size:11px; color:#10b981; font-weight:700;">✅ Offer Ready</div>';
+            }
+
+            var cardHtml = '<div style="background:#262932; border:1px solid #2e323d; border-radius:10px; padding:12px; margin-bottom:10px;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<strong style="color:white; font-size:13px;">' + c.candidate_name + '</strong>' +
+                '<span style="font-size:11px; font-weight:800; color:#10b981;">' + c.score + '%</span></div>' +
+                '<div style="font-size:11px; color:#9ca3af; margin-top:3px;">' + c.job_role + '</div>' +
+                actionBtn + '</div>';
+
+            cols[stage].innerHTML += cardHtml;
+        });
+    }
+</script>
+<!-- Standalone Full-Page AI Recruiter Copilot (Talent Chatbot) -->
+<div id="copilotModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#121316; z-index:1000; flex-direction:column; padding:32px 45px; color:#f3f4f6;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <div>
+            <h3 style="font-size:22px; color:white;">💬 AI Recruiter Copilot (Talent Search Chatbot)</h3>
+            <p style="font-size:13px; color:#9ca3af; margin-top:4px;">Ask questions about your screened candidates, top scores, or specific skills</p>
+        </div>
+        <button onclick="document.getElementById('copilotModal').style.display='none'" style="background:#f97316; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:700;">✕ Close</button>
+    </div>
+
+    <!-- Quick Question Chips -->
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button onclick="askQuickPrompt('Who is the top candidate?')" style="background:#262932; color:#f97316; border:1px solid #f97316; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer;">🏆 Who is the top candidate?</button>
+        <button onclick="askQuickPrompt('How many candidates are shortlisted?')" style="background:#262932; color:#10b981; border:1px solid #10b981; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer;">⭐ How many shortlisted?</button>
+        <button onclick="askQuickPrompt('Who knows Python?')" style="background:#262932; color:#38bdf8; border:1px solid #38bdf8; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer;">🐍 Who knows Python?</button>
+        <button onclick="askQuickPrompt('Give me a hiring summary')" style="background:#262932; color:#fbbf24; border:1px solid #fbbf24; padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer;">📊 Hiring Summary</button>
+    </div>
+
+    <!-- Chat History Box -->
+    <div id="copilotChatBox" style="flex:1; background:#1e2026; border:1px solid #2e323d; border-radius:14px; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:12px; margin-bottom:14px;">
+        <div style="background:#262932; padding:12px 16px; border-radius:12px; max-width:75%; font-size:13px; border-left:3px solid #f97316;">
+            <strong>🤖 AI Copilot:</strong> வணக்கம்! உங்க Resume World டேட்டாபேஸில் உள்ள Candidates பற்றி எந்தக் கேள்வி வேண்டுமானாலும் கேளுங்கள் (எ.கா: <em>"Who knows Python?"</em> அல்லது <em>"Top candidate"</em>).
+        </div>
+    </div>
+
+    <!-- Input Bar -->
+    <div style="display:flex; gap:10px;">
+        <input type="text" id="copilotInput" placeholder="Ask AI about candidates, skills, or scores..." onkeypress="if(event.key==='Enter') sendCopilotQuery()" style="flex:1; background:#262932; border:1px solid #2e323d; color:white; padding:12px 16px; border-radius:10px; font-size:14px;">
+        <button onclick="sendCopilotQuery()" style="background:#f97316; color:white; border:none; padding:12px 24px; border-radius:10px; font-weight:700; cursor:pointer; font-size:14px;">Send 🚀</button>
+    </div>
+</div>
+
+<script>
+    (function addCopilotNav() {
+        var navList = document.querySelector('.nav');
+        if (!navList) return;
+        var li = document.createElement('li');
+        li.innerHTML = '💬 AI Copilot';
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.nav li').forEach(function(el) { el.classList.remove('active'); });
+            li.classList.add('active');
+            document.getElementById('copilotModal').style.display = 'flex';
+            document.getElementById('copilotInput').focus();
+        });
+        navList.appendChild(li);
+    })();
+
+    function askQuickPrompt(text) {
+        document.getElementById('copilotInput').value = text;
+        sendCopilotQuery();
+    }
+
+    async function sendCopilotQuery() {
+        var inputEl = document.getElementById('copilotInput');
+        var q = inputEl.value.trim();
+        if (!q) return;
+
+        var chatBox = document.getElementById('copilotChatBox');
+        chatBox.innerHTML += '<div style="align-self:flex-end; background:#f97316; color:white; padding:10px 15px; border-radius:12px; max-width:70%; font-size:13px;">' + q + '</div>';
+        inputEl.value = '';
+
+        var res = await fetch('/candidates');
+        var data = await res.json();
+        var list = data.candidates.slice().sort(function(a, b) { return b.score - a.score; });
+        var qLower = q.toLowerCase();
+        var reply = '';
+
+        if (!list.length) {
+            reply = 'இன்னும் எந்த ரெஸ்யூமும் அப்லோட் செய்யப்படவில்லை. முதலில் Dashboard-ல் ஒரு ரெஸ்யூம் அப்லோட் செய்யவும்.';
+        } else if (qLower.includes('top') || qLower.includes('best') || qLower.includes('rank') || qLower.includes('யார்')) {
+            var top = list[0];
+            reply = '🏆 தற்போதைய டாப் Candidate <strong>' + top.candidate_name + '</strong> (' + top.job_role + ') — Match Score: <strong>' + top.score + '%</strong>. Matched Skills: ' + (top.matched_skills.join(', ') || 'None') + '.';
+        } else if (qLower.includes('shortlist')) {
+            var shortList = list.filter(function(c) { return c.status === 'Shortlisted'; });
+            reply = '⭐ மொத்தம் <strong>' + shortList.length + '</strong> candidate(s) Shortlist ஆகியுள்ளனர்: ' + (shortList.map(function(c) { return c.candidate_name + ' (' + c.score + '%)'; }).join(', ') || 'யாருமில்லை');
+        } else if (qLower.includes('summary') || qLower.includes('total') || qLower.includes('count')) {
+            reply = '📊 மொத்தம் <strong>' + data.total_resumes + '</strong> ரெஸ்யூம்கள் ஸ்கிரீன் செய்யப்பட்டுள்ளன. அதில் <strong>' + data.shortlisted_count + '</strong> பேர் Shortlisted ஆகியுள்ளனர்.';
+        } else {
+            var matchedCands = list.filter(function(c) {
+                var allSkills = (c.matched_skills || []).join(' ').toLowerCase();
+                return qLower.split(/\s+/).some(function(word) { return word.length > 2 && allSkills.includes(word); });
+            });
+            if (matchedCands.length > 0) {
+                reply = '🔍 இந்த ஸ்கில் கொண்ட Candidates: ' + matchedCands.map(function(c) { return '<strong>' + c.candidate_name + '</strong> (' + c.score + '%)'; }).join(', ');
+            } else {
+                reply = '💡 டேட்டாபேஸில் உள்ள ' + list.length + ' Candidates-ல், <strong>' + list[0].candidate_name + '</strong> (' + list[0].score + '%) முதலிடத்தில் உள்ளார். குறிப்பிட்ட ஸ்கில் பெயரைக் கொடுத்துத் தேடவும் (எ.கா: Python, MySQL, Git).';
+            }
+        }
+
+        chatBox.innerHTML += '<div style="background:#262932; padding:12px 16px; border-radius:12px; max-width:75%; font-size:13px; border-left:3px solid #10b981; line-height:1.5;"><strong>🤖 AI Copilot:</strong> ' + reply + '</div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+</script>
+</body>
+</html>
